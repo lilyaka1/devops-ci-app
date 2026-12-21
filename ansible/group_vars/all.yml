@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/lilyaka1/devops-ci-app"
+app_tag: "bf5f1fa8c12568a047ac528534828ec4370008eb"
+app_container_name: "devops-ci-app"
+app_host_port: 5000
+app_internal_port: 5000
