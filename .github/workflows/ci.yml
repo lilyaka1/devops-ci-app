@@ -125,3 +125,22 @@ jobs:
         run: |
           docker push "${IMAGE_NAME}:${GITHUB_SHA}"
           docker push "${IMAGE_NAME}:latest"
+deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, devops-vm]
+    permissions:
+      contents: read
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy with Ansible
+        working-directory: ansible
+        run: ansible-playbook -i inventory/prod.ini site.yml -e "app_tag=${GITHUB_SHA}"
+
+      - name: Check through Nginx
+        run: curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://192.168.64.3/health
